@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bible Word Scramble - Pro Edition</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --bg-color: #f0f2f5;
+            --text-color: #374151;
+            --container-bg: #ffffff;
+            --container-shadow: rgba(0, 0, 0, 0.08);
+            --primary-color: #007bff;
+            --primary-hover: #0056b3;
+            --success-color: #28a745;
+            --success-hover: #218838;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+            --input-border: #ced4da;
+            --stat-bg: #f8f9fa;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            padding: 20px;
+            color: var(--text-color);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background-color: var(--container-bg);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px var(--container-shadow);
+            text-align: center;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        
+        h3 {
+            font-size: 1.1rem;
+            color: #6c757d;
+            font-weight: 400;
+            margin-bottom: 20px;
+        }
+
+        /* Accordion Rules Styling */
+        .accordion-btn {
+            background: none;
+            border: none;
+            color: var(--info-color);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin: 0 auto 20px;
+            padding: 10px;
+            transition: color 0.2s;
+        }
+        .accordion-btn:hover { color: #117a8b; }
+        .accordion-btn i { transition: transform 0.3s; }
+        .accordion-btn.active i { transform: rotate(180deg); }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0, 1, 0, 1);
+            background: var(--stat-bg);
+            border-radius: 8px;
+            text-align: left;
+        }
+        .accordion-content.open {
+            max-height: 500px;
+            transition: max-height 0.4s ease-in-out;
+            margin-bottom: 20px;
+        }
+        .accordion-inner { padding: 20px; }
+        .accordion-inner ul { margin-left: 20px; line-height: 1.6; font-size: 0.95rem; }
+
+        .hidden { display: none !important; }
+
+        /* Game Stats */
+        .game-stats {
+            display: flex;
+            justify-content: space-between;
+            background-color: var(--stat-bg);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid var(--input-border);
+            margin-bottom: 25px;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: #6c757d;
+        }
+        .stat-item strong {
+            font-size: 1.3rem;
+            color: var(--text-color);
+            margin-top: 4px;
+        }
+        
+        #timer { color: var(--danger-color); }
+        .score-correct { color: var(--success-color); }
+
+        /* Game Interaction */
+        #scrambledWord {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            user-select: none;
+        }
+
+        #userGuess {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2rem;
+            text-align: center;
+            border: 2px solid var(--input-border);
+            border-radius: 8px;
+            outline: none;
+            transition: all 0.3s;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+        #userGuess:focus { border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(0,123,255,0.15); }
+        
+        /* Animations */
+        .input-correct { border-color: var(--success-color) !important; background-color: #f1fdf4; }
+        .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; border-color: var(--danger-color) !important; background-color: #fffafa; }
+        
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        /* Buttons */
+        .btn-group { display: flex; gap: 10px; }
+        
+        button {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: white;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        button:active { transform: scale(0.98); }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .btn-primary { background-color: var(--primary-color); }
+        .btn-primary:hover:not(:disabled) { background-color: var(--primary-hover); }
+        
+        .btn-success { background-color: var(--success-color); }
+        .btn-success:hover:not(:disabled) { background-color: var(--success-hover); }
+
+        .btn-warning { background-color: var(--warning-color); color: #333; }
+        .btn-warning:hover:not(:disabled) { background-color: #e0a800; }
+
+        #feedback {
+            min-height: 24px;
+            margin-top: 15px;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        
+        .text-success { color: var(--success-color); }
+        .text-danger { color: var(--danger-color); }
+
+        /* End Screen */
+        #gameOverDisplay {
+            background: var(--stat-bg);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border: 1px solid var(--input-border);
+        }
+        
+        #gameOverDisplay h4 { font-size: 1.8rem; margin-bottom: 10px; }
+        .final-word { color: var(--primary-color); font-weight: bold; }
+
+        /* Proprietary Footer */
+        .footer {
+            margin-top: 30px;
+            font-size: 0.85rem;
+            color: #888;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Bible Word Scramble</h1>
+    <h3>Test your knowledge!</h3>
+
+    <button class="accordion-btn" id="rulesToggle">
+        Game Rules <i class="fas fa-chevron-down"></i>
+    </button>
+    <div class="accordion-content" id="rulesContent">
+        <div class="accordion-inner">
+            <ul>
+                <li>Unscramble the Bible-related word shown.</li>
+                <li>You have <strong>20 seconds</strong> per word.</li>
+                <li>You have <strong>3 attempts</strong> total for mistakes.</li>
+                <li>Stuck? Use the <strong>Skip</strong> button (costs 1 attempt).</li>
+                <li>The game tracks your All-Time High Score!</li>
+            </ul>
+        </div>
+    </div>
+
+    <button class="btn-success" id="startButton" style="width: 100%;">START GAME</button>
+
+    <div id="gameArea" class="hidden">
+        <div class="game-stats">
+            <div class="stat-item">
+                <i class="fas fa-clock"></i> Time
+                <strong id="timer">20</strong>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-heart-crack"></i> Attempts
+                <strong id="attempts">3</strong>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-star"></i> Score
+                <strong><span id="correctCount" class="score-correct">0</span> / 20</strong>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-trophy"></i> Best
+                <strong id="bestScoreDisplay" class="score-correct">0</strong>
+            </div>
+        </div>
+
+        <div id="gameInteraction">
+            <div id="scrambledWord"></div>
+            <input type="text" id="userGuess" placeholder="Enter your guess" autocomplete="off">
+            
+            <div class="btn-group">
+                <button class="btn-warning" id="skipBtn" title="Costs 1 attempt"><i class="fas fa-forward"></i> Skip</button>
+                <button class="btn-primary" id="submitGuess"><i class="fas fa-check"></i> Submit</button>
+            </div>
+            <p id="feedback"></p> 
+        </div>
+
+        <div id="gameOverDisplay" class="hidden"></div>
+        <button class="btn-success hidden" id="restartButton" style="width: 100%;"><i class="fas fa-redo-alt"></i> Play Again</button>
+    </div>
+</div>
+
+<div class="footer">
+    &copy; 2026 Proprietary Software. All rights reserved.
+</div>
+
+<script>
+    const bibleWords = ['abraham', 'noah', 'moses', 'jesus', 'goliath', 'david', 'solomon', 'bethlehem', 'galatians', 'exodus', 'daniel', 'hosea', 'ezekiel', 'deuteronomy', 'gethsemane', 'judah', 'herod', 'elijah', 'canaan', 'tarsus', 'isaac', 'jacob', 'revelation', 'genesis', 'jerusalem', 'israel', 'samuel', 'saul', 'jericho', 'egypt'];
+    
+    let state = {
+        available: [],
+        currentWord: '',
+        attempts: 3,
+        timeLeft: 20,
+        score: 0,
+        timerInterval: null,
+        highScore: parseInt(localStorage.getItem('bibleScrambleBest')) || 0
+    };
+
+    const maxWords = 20;
+
+    // DOM Elements
+    const els = {
+        startBtn: document.getElementById('startButton'),
+        gameArea: document.getElementById('gameArea'),
+        scrambled: document.getElementById('scrambledWord'),
+        input: document.getElementById('userGuess'),
+        submitBtn: document.getElementById('submitGuess'),
+        skipBtn: document.getElementById('skipBtn'),
+        timer: document.getElementById('timer'),
+        feedback: document.getElementById('feedback'),
+        attempts: document.getElementById('attempts'),
+        score: document.getElementById('correctCount'),
+        bestScore: document.getElementById('bestScoreDisplay'),
+        gameOver: document.getElementById('gameOverDisplay'),
+        restartBtn: document.getElementById('restartButton'),
+        interactionArea: document.getElementById('gameInteraction'),
+        rulesToggle: document.getElementById('rulesToggle'),
+        rulesContent: document.getElementById('rulesContent')
+    };
+
+    // Accordion Logic
+    els.rulesToggle.addEventListener('click', () => {
+        els.rulesToggle.classList.toggle('active');
+        els.rulesContent.classList.toggle('open');
+    });
+
+    function scrambleWord(word) {
+        let scrambled = word.split('');
+        for (let i = scrambled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [scrambled[i], scrambled[j]] = [scrambled[j], scrambled[i]];
+        }
+        // Ensure it doesn't accidentally return the original word
+        return scrambled.join('') === word ? scrambleWord(word) : scrambled.join('');
+    }
+
+    function startGame() {
+        els.startBtn.classList.add('hidden');
+        els.rulesToggle.classList.add('hidden');
+        els.rulesContent.classList.remove('open');
+        els.gameArea.classList.remove('hidden');
+        els.gameOver.classList.add('hidden');
+        els.restartBtn.classList.add('hidden');
+        els.interactionArea.classList.remove('hidden');
+        
+        state.available = [...bibleWords];
+        state.attempts = 3;
+        state.score = 0;
+        els.bestScore.innerText = state.highScore;
+        
+        updateUI();
+        loadNextWord();
+    }
+
+    function loadNextWord() {
+        if (state.score >= maxWords || state.attempts <= 0) return endGame(state.score >= maxWords);
+        
+        els.input.value = '';
+        els.input.className = '';
+        els.input.disabled = false;
+        els.submitBtn.disabled = false;
+        els.skipBtn.disabled = false;
+        els.feedback.innerText = '';
+        
+        const randomIndex = Math.floor(Math.random() * state.available.length);
+        state.currentWord = state.available.splice(randomIndex, 1)[0];
+        els.scrambled.innerText = scrambleWord(state.currentWord);
+        
+        resetTimer();
+        els.input.focus();
+    }
+
+    function checkGuess() {
+        const guess = els.input.value.trim().toLowerCase();
+        if (!guess) return;
+
+        if (guess === state.currentWord) {
+            handleCorrect();
+        } else {
+            handleMistake();
+        }
+    }
+
+    function handleCorrect() {
+        state.score++;
+        els.feedback.innerText = 'Correct!';
+        els.feedback.className = 'text-success';
+        els.input.classList.add('input-correct');
+        
+        els.input.disabled = true;
+        els.submitBtn.disabled = true;
+        els.skipBtn.disabled = true;
+        
+        stopTimer();
+        updateUI();
+        
+        setTimeout(loadNextWord, 800);
+    }
+
+    function handleMistake() {
+        state.attempts--;
+        els.input.classList.remove('shake');
+        void els.input.offsetWidth; // Trigger reflow to restart animation
+        els.input.classList.add('shake');
+        els.input.value = '';
+        
+        updateUI();
+        
+        if (state.attempts <= 0) {
+            els.feedback.innerText = 'No attempts left!';
+            els.feedback.className = 'text-danger';
+            endGame(false);
+        } else {
+            els.feedback.innerText = 'Incorrect! Try again.';
+            els.feedback.className = 'text-warning';
+        }
+    }
+
+    function skipWord() {
+        state.attempts--;
+        updateUI();
+        
+        if (state.attempts <= 0) {
+            endGame(false);
+        } else {
+            els.feedback.innerText = `Skipped! The word was ${state.currentWord.toUpperCase()}`;
+            els.feedback.className = 'text-danger';
+            stopTimer();
+            els.input.disabled = true;
+            setTimeout(loadNextWord, 1200);
+        }
+    }
+
+    // Timer Logic
+    function startTimer() {
+        els.timer.innerText = state.timeLeft;
+        state.timerInterval = setInterval(() => {
+            state.timeLeft--;
+            els.timer.innerText = state.timeLeft;
+            if (state.timeLeft <= 0) {
+                stopTimer();
+                handleMistake();
+                if (state.attempts > 0) loadNextWord(); // Auto-load next if they have attempts
+            }
+        }, 1000);
+    }
+
+    function stopTimer() {
+        clearInterval(state.timerInterval);
+    }
+
+    function resetTimer() {
+        stopTimer();
+        state.timeLeft = 20;
+        startTimer();
+    }
+
+    function updateUI() {
+        els.score.innerText = state.score;
+        els.attempts.innerText = state.attempts;
+    }
+
+    function endGame(won) {
+        stopTimer();
+        els.interactionArea.classList.add('hidden');
+        els.gameOver.classList.remove('hidden');
+        els.restartBtn.classList.remove('hidden');
+        els.rulesToggle.classList.remove('hidden');
+
+        // Check High Score
+        if (state.score > state.highScore) {
+            state.highScore = state.score;
+            localStorage.setItem('bibleScrambleBest', state.highScore);
+            els.bestScore.innerText = state.highScore;
+        }
+
+        const title = won ? '<h4 class="text-success">Perfect Run!</h4>' : '<h4 class="text-danger">Game Over</h4>';
+        const wordReveal = won ? '' : `<p>The current word was: <span class="final-word">${state.currentWord.toUpperCase()}</span></p>`;
+        
+        els.gameOver.innerHTML = `
+            ${title}
+            <p>You unscrambled <strong>${state.score}</strong> words.</p>
+            ${wordReveal}
+        `;
+    }
+
+    // Event Listeners
+    els.startBtn.addEventListener('click', startGame);
+    els.submitBtn.addEventListener('click', checkGuess);
+    els.skipBtn.addEventListener('click', skipWord);
+    els.restartBtn.addEventListener('click', startGame);
+    
+    els.input.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' && !els.submitBtn.disabled) {
+            e.preventDefault();
+            checkGuess();
+        }
+    });
+</script>
+
+</body>
+</html>
